@@ -1,6 +1,5 @@
 import { Outlet, NavLink } from 'react-router-dom'
-import { MessageSquare, Bot, Calendar, Settings } from 'lucide-react'
-import clsx from 'clsx'
+import { MessageSquare, Bot, Calendar, Sparkles } from 'lucide-react'
 
 const navItems = [
   { path: '/', icon: MessageSquare, label: 'Chat' },
@@ -8,53 +7,154 @@ const navItems = [
   { path: '/scheduler', icon: Calendar, label: 'Scheduler' },
 ]
 
+// Inline styles for dark theme
+const styles = {
+  container: {
+    display: 'flex',
+    height: '100vh',
+    background: 'var(--bg-primary)',
+  },
+  sidebar: {
+    width: '260px',
+    background: 'var(--bg-secondary)',
+    borderRight: '1px solid var(--border-color)',
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  logo: {
+    padding: '24px 20px',
+    borderBottom: '1px solid var(--border-color)',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+  },
+  logoIcon: {
+    width: '40px',
+    height: '40px',
+    background: 'linear-gradient(135deg, #6366f1 0%, #7c3aed 100%)',
+    borderRadius: '12px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
+  },
+  logoText: {
+    fontSize: '18px',
+    fontWeight: '600',
+    background: 'linear-gradient(135deg, #fff 0%, #a0a0b0 100%)',
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+  },
+  nav: {
+    flex: 1,
+    padding: '16px 12px',
+  },
+  navList: {
+    listStyle: 'none',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4px',
+  },
+  navLink: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+    padding: '12px 16px',
+    borderRadius: '10px',
+    color: 'var(--text-secondary)',
+    textDecoration: 'none',
+    transition: 'all 0.2s ease',
+    fontSize: '14px',
+    fontWeight: '500',
+  },
+  navLinkActive: {
+    background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(124, 58, 237, 0.15) 100%)',
+    color: '#a5b4fc',
+    boxShadow: 'inset 0 0 0 1px rgba(99, 102, 241, 0.3)',
+  },
+  navLinkHover: {
+    background: 'var(--bg-hover)',
+    color: 'var(--text-primary)',
+  },
+  footer: {
+    padding: '16px 20px',
+    borderTop: '1px solid var(--border-color)',
+    textAlign: 'center',
+  },
+  footerText: {
+    fontSize: '12px',
+    color: 'var(--text-muted)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '6px',
+  },
+  main: {
+    flex: 1,
+    overflow: 'hidden',
+    background: 'var(--bg-primary)',
+  },
+}
+
+function NavItem({ path, icon: Icon, label }) {
+  return (
+    <li>
+      <NavLink
+        to={path}
+        style={({ isActive }) => ({
+          ...styles.navLink,
+          ...(isActive ? styles.navLinkActive : {}),
+        })}
+        onMouseEnter={(e) => {
+          if (!e.currentTarget.classList.contains('active')) {
+            Object.assign(e.currentTarget.style, styles.navLinkHover)
+          }
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.background = ''
+          e.currentTarget.style.color = ''
+        }}
+      >
+        <Icon size={20} />
+        {label}
+      </NavLink>
+    </li>
+  )
+}
+
 function Layout() {
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div style={styles.container}>
       {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
+      <aside style={styles.sidebar}>
         {/* Logo */}
-        <div className="p-4 border-b border-gray-200">
-          <h1 className="text-xl font-bold text-primary-600 flex items-center gap-2">
-            <Bot className="w-6 h-6" />
-            ReAct Assistant
-          </h1>
+        <div style={styles.logo}>
+          <div style={styles.logoIcon}>
+            <Sparkles size={22} color="white" />
+          </div>
+          <span style={styles.logoText}>AI Assistant</span>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 p-4">
-          <ul className="space-y-2">
-            {navItems.map(({ path, icon: Icon, label }) => (
-              <li key={path}>
-                <NavLink
-                  to={path}
-                  className={({ isActive }) =>
-                    clsx(
-                      'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors',
-                      isActive
-                        ? 'bg-primary-50 text-primary-600'
-                        : 'text-gray-600 hover:bg-gray-100'
-                    )
-                  }
-                >
-                  <Icon className="w-5 h-5" />
-                  {label}
-                </NavLink>
-              </li>
+        <nav style={styles.nav}>
+          <ul style={styles.navList}>
+            {navItems.map((item) => (
+              <NavItem key={item.path} {...item} />
             ))}
           </ul>
         </nav>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gray-200">
-          <p className="text-xs text-gray-500 text-center">
+        <div style={styles.footer}>
+          <p style={styles.footerText}>
+            <Sparkles size={14} />
             Powered by Claude AI
           </p>
         </div>
       </aside>
 
       {/* Main content */}
-      <main className="flex-1 overflow-hidden">
+      <main style={styles.main}>
         <Outlet />
       </main>
     </div>

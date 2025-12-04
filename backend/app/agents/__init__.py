@@ -9,6 +9,7 @@ from app.agents.weather import WeatherAgent
 from app.agents.calculator import CalculatorAgent
 from app.agents.reminder import ReminderAgent
 from app.agents.search import SearchAgent
+from app.agents.file import FileAgent
 
 __all__ = [
     # Base classes
@@ -21,4 +22,5 @@ __all__ = [
     "CalculatorAgent",
     "ReminderAgent",
     "SearchAgent",
+    "FileAgent",
 ]
