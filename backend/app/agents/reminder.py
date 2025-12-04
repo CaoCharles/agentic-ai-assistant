@@ -10,10 +10,36 @@ class ReminderAgent(BaseAgent):
     """Agent for managing reminders."""
 
     name = "reminder"
-    description = "Create and manage reminders. Input: {\"action\": \"create|list|delete\", \"title\": \"reminder title\", \"time\": \"ISO datetime or relative time\"}"
+    description = "Create, list, and delete reminders. Supports relative times like 'tomorrow', '30 minutes', '2 hours'."
 
     # In-memory storage (replace with database in production)
     _reminders: dict[str, dict[str, Any]] = {}
+
+    def get_input_schema(self) -> dict[str, Any]:
+        """Get the JSON Schema for input parameters."""
+        return {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": ["create", "list", "delete"],
+                    "description": "Action to perform: 'create' a new reminder, 'list' all reminders, or 'delete' a reminder",
+                },
+                "title": {
+                    "type": "string",
+                    "description": "Title of the reminder (required for 'create' action)",
+                },
+                "time": {
+                    "type": "string",
+                    "description": "When to remind - ISO datetime or relative time like 'tomorrow', '30 minutes', '2 hours' (optional for 'create')",
+                },
+                "id": {
+                    "type": "string",
+                    "description": "Reminder ID (required for 'delete' action)",
+                },
+            },
+            "required": ["action"],
+        }
 
     async def execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         """Manage reminders."""

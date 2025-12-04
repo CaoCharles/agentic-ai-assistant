@@ -1,11 +1,10 @@
 """Chat router for handling conversations."""
 import logging
-import uuid
 from typing import Any
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
-from app.core.react_engine import ReActEngine, ReActStep
+from app.core import ReActEngine, ReActStep, SimpleCallbacks, Thought, Action, Observation
 from app.models.schemas import ChatRequest, ChatResponse, ReActStepResponse
 from app.agents.base import agent_registry
 from app.agents import WeatherAgent, CalculatorAgent, ReminderAgent, SearchAgent
@@ -36,8 +35,9 @@ def _init_agents():
     ]
 
     for agent in agents:
+        # Register in both the global registry and the ReAct engine
         agent_registry.register(agent)
-        react_engine.register_agent(agent.name, agent, agent.description)
+        react_engine.register_agent(agent)
 
     _agents_initialized = True
 
@@ -93,18 +93,49 @@ async def websocket_chat(websocket: WebSocket, client_id: str):
                 {"type": "status", "status": "processing", "message": message},
             )
 
-            # Define step callback for streaming
-            async def on_step(step: ReActStep):
-                await ws_manager.send_react_step(
+            # Define callbacks for streaming
+            async def on_thought(thought: Thought):
+                await ws_manager.send_message(
                     client_id,
-                    step.step_type.value,
-                    step.content,
-                    action_name=step.action_name,
-                    action_input=step.action_input,
+                    {
+                        "type": "react_step",
+                        "step_type": "thought",
+                        "content": thought.content,
+                    },
                 )
 
-            # Run ReAct engine
-            result = await react_engine.run(message, on_step=on_step)
+            async def on_action(action: Action):
+                await ws_manager.send_message(
+                    client_id,
+                    {
+                        "type": "react_step",
+                        "step_type": "action",
+                        "content": f"Calling {action.agent_name}",
+                        "action_name": action.agent_name,
+                        "action_input": action.input_data,
+                    },
+                )
+
+            async def on_observation(observation: Observation):
+                await ws_manager.send_message(
+                    client_id,
+                    {
+                        "type": "react_step",
+                        "step_type": "observation",
+                        "content": observation.content,
+                        "action_name": observation.agent_name,
+                        "success": observation.success,
+                    },
+                )
+
+            callbacks = SimpleCallbacks(
+                on_thought_fn=on_thought,
+                on_action_fn=on_action,
+                on_observation_fn=on_observation,
+            )
+
+            # Run ReAct engine with callbacks
+            result = await react_engine.run(message, callbacks=callbacks)
 
             # Send final result
             await ws_manager.send_message(
@@ -114,6 +145,7 @@ async def websocket_chat(websocket: WebSocket, client_id: str):
                     "success": result.success,
                     "answer": result.answer,
                     "error": result.error,
+                    "trace_id": result.trace.trace_id,
                 },
             )
 
@@ -130,3 +162,10 @@ async def get_chat_history(session_id: str):
     """Get chat history for a session (placeholder for future implementation)."""
     # TODO: Implement persistent chat history
     return {"session_id": session_id, "messages": []}
+
+
+@router.get("/trace/{trace_id}")
+async def get_execution_trace(trace_id: str):
+    """Get execution trace for debugging (placeholder)."""
+    # TODO: Implement trace storage and retrieval
+    return {"trace_id": trace_id, "message": "Trace retrieval not implemented yet"}

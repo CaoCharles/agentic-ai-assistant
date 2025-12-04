@@ -10,11 +10,24 @@ class WeatherAgent(BaseAgent):
     """Agent for fetching weather information."""
 
     name = "weather"
-    description = "Get current weather information for a location. Input: {\"location\": \"city name\"}"
+    description = "Get current weather information for a location including temperature, humidity, weather conditions, and wind speed."
 
     # Using Open-Meteo API (free, no API key required)
     GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
     WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
+
+    def get_input_schema(self) -> dict[str, Any]:
+        """Get the JSON Schema for input parameters."""
+        return {
+            "type": "object",
+            "properties": {
+                "location": {
+                    "type": "string",
+                    "description": "City name or location to get weather for (e.g., 'Tokyo', 'New York', 'Taipei')",
+                }
+            },
+            "required": ["location"],
+        }
 
     async def execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         """Get weather for a location."""

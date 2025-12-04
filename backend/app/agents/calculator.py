@@ -11,7 +11,20 @@ class CalculatorAgent(BaseAgent):
     """Agent for performing calculations."""
 
     name = "calculator"
-    description = "Perform mathematical calculations. Input: {\"expression\": \"mathematical expression\"}"
+    description = "Perform mathematical calculations. Supports basic arithmetic (+, -, *, /, **, %), and functions like sqrt, sin, cos, tan, log, exp, floor, ceil. Constants: pi, e."
+
+    def get_input_schema(self) -> dict[str, Any]:
+        """Get the JSON Schema for input parameters."""
+        return {
+            "type": "object",
+            "properties": {
+                "expression": {
+                    "type": "string",
+                    "description": "Mathematical expression to evaluate (e.g., '2 + 2', 'sqrt(16)', 'sin(pi/2)')",
+                }
+            },
+            "required": ["expression"],
+        }
 
     # Allowed operators and functions
     OPERATORS = {

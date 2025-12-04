@@ -10,10 +10,23 @@ class SearchAgent(BaseAgent):
     """Agent for web searching (using DuckDuckGo)."""
 
     name = "search"
-    description = "Search the web for information. Input: {\"query\": \"search query\"}"
+    description = "Search the web for information using DuckDuckGo. Returns abstracts, definitions, and related topics."
 
     # DuckDuckGo Instant Answer API
     SEARCH_URL = "https://api.duckduckgo.com/"
+
+    def get_input_schema(self) -> dict[str, Any]:
+        """Get the JSON Schema for input parameters."""
+        return {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Search query to look up on the web",
+                }
+            },
+            "required": ["query"],
+        }
 
     async def execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         """Search the web."""
